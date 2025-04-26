@@ -1,19 +1,19 @@
 ## Solución propuesta
 
-### Objetivos (definidos bajo SMART)
+### Objetivos
 
 **Específicos**: 
-- Desarrollar un sistema IoT que monitorice en tiempo real la presencia de incendios en los cerros orientales de Bogotá, utilizando sensores de temperatura, gas/humo y detección de llamas, e incluya un “tablero de control” web embebido en el ESP32,  accesible a través de la WLAN local, y otro "tablero de control" ubicado en la plataforma IoT ubidots, ambos para visualizar datos actuales y un historial reciente, así como para gestionar alarmas.
+- Desarrollar un sistema IoT que monitorice en tiempo real la presencia de incendios en los cerros orientales de Bogotá, utilizando sensores de temperatura, gas/humo y detección de llamas, e incluya un “tablero de control” web embebido en el ESP32,  accesible a través de la WLAN local, y otro "tablero de control" ubicado en la plataforma IoT ubidots, ambos para visualizar datos actuales y un historial reciente, así como para gestionar alarmas, utilizando MQTT como protocolo para establecer la comunicación bidireccional entre los dispositivos del ecosistema IoT.
 
 **Medibles**: 
 -  El sistema activará una alerta cuando se detecte un incremento persistente en al menos dos de los tres factores (temperatura, gas/humo, llama) durante 3 segundos continuos.  
   - Las mediciones se actualizarán cada 1 segundo para la temperatura y una respuesta adecuada para la detección de gases, y serán visibles en los paneles de control en entre 1 a 3 segundos.
 
 **Alcanzables**:  
-- Se utilizarán componentes de prototipado rápido (ESP32, Raspberry Pi 5, DS18B20, MQ-2 y sensor de llama) y se implementará un servidor web embebido y un dashboard en Ubidots. De igual forma se manejaran hilos para gestionar tareas concurrentes de forma efectiva.
+- Se utilizarán componentes de prototipado rápido (ESP32, Raspberry Pi 5, DS18B20, MQ-2 y sensor de llama) y se implementará un servidor web embebido y un dashboard en Ubidots. De igual forma, se manejarán hilos para gestionar tareas concurrentes de forma efectiva.
 
 **Relevantes**:  
-- La detección temprana de incendios mejora el tiempo de respuesta ante emergencias y contribuye a la seguridad de las comunidades y la preservación de los ecosistemas. La interfaz web facilita la toma de decisiones en tiempo real por parte de las autoridades. El dashboard global permite el monitoreo en lugares mas alla de la WLAN local.
+- La detección temprana de incendios mejora el tiempo de respuesta ante emergencias y contribuye a la seguridad de las comunidades y la preservación de los ecosistemas. La interfaz web facilita la toma de decisiones en tiempo real por parte de las autoridades. El dashboard global permite el monitoreo en lugares mas allá de la WLAN local.
 
 **Temporales**:   
 - El prototipo debe ser funcional y validado en un plazo predefinido, con pruebas iniciales en laboratorio que confirmen su correcto funcionamiento.
@@ -38,13 +38,13 @@
 -  Precisión en la medición de temperatura y respuesta adecuada en la detección de gases.
 -  Tiempo de respuesta inferior a 3 segundos para la activación de alertas.
 -  Consumo energético eficiente.
--  Actualización de la información en el tablero de control.
+-  Actualización de la información en los tableros de control.
 -  La base de datos debe poder almacenar registros sin pérdida de rendimiento.
     
 
 #### Requisitos de Interfaz
 -  Comunicación entre el ESP32 y los sensores a través de protocolos analógicos/digitales y OneWire para el DS18B20.
-- Comunicación entre el ESP32 y el Gateway IoT, asi como del Gateway con el tablero global a tráves de MQTT.
+- Comunicación entre el ESP32 y el Gateway IoT, así como del Gateway con el tablero global a tráves de MQTT.
 -  Interfaz de usuario basada en HTML/CSS/JavaScript, con endpoints para datos actuales, historial y reset de alarmas.
 - Panel de control usando plataforma IoT con comunicación bidireccional (Ubidots).
 ### Restricciones de Diseño 
@@ -93,18 +93,18 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
   - **Pantalla LCD I2C:** Muestra datos in situ en tiempo real.
 
     
-
 #### Capa de computación
 
 - **Servidor Web Embebido:**  
   - Permite el acceso a un “tablero de control” local desde navegadores (PC o dispositivos móviles) mediante la WLAN para monitorear en tiempo real los sensores de temperatura, gas y llama, además de consultar el historial de eventos y gestionar alarmas sin depender de servicios externos..  
   - Se utilizó la librería `WebServer`, que permite manejar múltiples conexiones de forma asíncrona. Se definieron endpoints específicos para cada función: el principal carga un dashboard en HTML accesible desde navegadores; otros entregan datos en tiempo real en formato JSON, muestran el historial reciente de mediciones o permiten reiniciar las alarmas del sistema. La interfaz se desarrolló con HTML y JavaScript, usando `fetch()` para actualizaciones automáticas sin recargar la página.
 - **Módulo de Adquisición de Datos en la ESP32:**  
-  - Implementado como una tarea independiente en FreeRTOS, que realiza lecturas de los sensores cada 1 segundo.  
+  - Implementado como una tarea independiente en FreeRTOS, su función principal es realizar la adquisición periódica de datos de los sensores de temperatura, gas/humo y llama, ejecutando una nueva lectura cada 1 segundo.
   - Almacena un historial circular de mediciones para su posterior visualización.
  - **Módulo de Envío de Datos en la ESP32:**  
     - Implementado como una tarea independiente , que publica los datos al topico de los sensores cada 1 segundo.  
-    - Al igual que el módulo de adquisición, mantiene un historial local que puede ser usado para análisis o retransmisión en caso de reconexión.
+    - La estructura del mensaje publicado incluye las mediciones actuales de temperatura, concentración de gas/humo y presencia de llama, permitiendo que otros dispositivos, como el Gateway IoT, reciban la información en tiempo real para su posterior procesamiento, almacenamiento y visualización. 
+    - Además, el módulo gestiona la reconexión automática en caso de pérdida temporal de la conexión MQTT, garantizando la robustez de la transmisión de datos.
 - **Manejo del Historial y Control Remoto en la ESP32:**  
   - El sistema almacena un historial de las últimas mediciones y permite reiniciar manualmente las alarmas desde la interfaz web.
 - **Módulo de Alerta:**  
@@ -130,7 +130,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
 
 - **Gateway Central (Raspberry Pi):**
 
--   La Raspberry Pi funciona como punto central de integración y procesamiento, sirviendo como gateway entre los nodos ESP32 desplegados en campo y la plataforma IoT. 
+-   La Raspberry Pi funciona como punto central de integración y procesamiento, sirviendo como gateway entre el nodo ESP32 desplegado en campo y la plataforma IoT. 
 	- Ejecuta una aplicación multihilo desarrollada en Python que escucha tópicos MQTT donde los nodos publican información.
 	-  Los datos recibidos se almacenan en una base de datos SQLite local, garantizando persistencia incluso ante fallas de red, y se reenvían periódicamente a la plataforma Ubidots para su visualización remota.
 	- Además, el sistema es capaz de recibir comandos de control para enviar de vuelta al nodo correspondiente, como activar o desactivar alarmas en situaciones específicas.  
@@ -139,7 +139,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
      - Se estableció una suscripción a los tópicos publicados por el nodo IoT, como temperatura, gas, llama y estado de alarma. La Raspberry Pi escucha constantemente y almacena cada mensaje recibido en estructuras temporales para su procesamiento posterior. 
 
 - **Módulo de Envío y Guardado de Datos en la Raspberry Pi:**
-   - Una vez adquiridos, los datos son formateados y almacenados en una base de datos local, como SQLite, lo que permite su consulta histórica. Además, este módulo puede enviar ciertos eventos relevantes, como alertas o cambios de estado, a plataformas externas si se requiere.   
+   - Una vez adquiridos, los datos son formateados y almacenados en una base de datos local, como SQLite, lo que permite su consulta histórica. Además, este módulo puede envia los eventos relevantes, como alertas y valores actuales de las diferentes variables, a la plataforma IoT externa.   
 
 -   **Procesamiento Asíncrono con Colas:**
     -   Para garantizar que la recepción de datos, su almacenamiento, análisis y retransmisión se realicen de forma eficiente y sin pérdidas, la aplicación en la Raspberry Pi utiliza colas internas que desacoplan los procesos.
@@ -149,14 +149,34 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
 
 **Comunicación MQTT Local entre ESP32 y Raspberry Pi:**
 
--   Los dispositivos ESP32, actuando como nodos sensores, se comunican de forma local con la Raspberry Pi utilizando el protocolo MQTT. 
+-   El dispositivo ESP32, actuando como nodo de sensado, se comunican de forma local con la Raspberry Pi utilizando el protocolo MQTT. 
 - Todos los mensajes de telemetría generados por los sensores son publicados al tópico `iot/fire/telemetry`, al cual la Raspberry Pi está suscrita. 
+- La conexión local esta implementada mediante la configuracion de Mosquitto en la Raspberry Pi para funcionar como broker MQTT y el script Python donde se configura la suscripción al tópico.
 - Esta conexión local garantiza una comunicación confiable y de baja latencia entre los nodos y el gateway, incluso en entornos donde no hay conexión a Internet, lo cual es crucial para mantener la operatividad del sistema en escenarios remotos o de emergencia.
 
 **Comunicación MQTT hacia la Plataforma Ubidots:**
 
 -   La Raspberry Pi también se encarga de reenviar la información recopilada a servicios en la nube para su análisis y visualización remota. Esto se realiza a través de MQTT hacia la plataforma Ubidots, utilizando tópicos específicos para cada variable monitoreada, como temperatura, concentración de gas o presencia de llama. 
+- La conexión se realiza mediante la API, token y el broker de la plataforma Ubidots.
 - De esta manera se permite que la plataforma identifique y clasifique adecuadamente los datos recibidos, facilitando su representación gráfica en dashboards.
+
+
+**Comunicación Ubidots -> Raspberry Pi -> ESP32**
+- Ubidots → Raspberry Pi:
+
+    - Ubidots publica comandos o datos en tópicos específicos a través de MQTT `iot/fire_system/alarm_controls`
+    - La Raspberry Pi está suscrita a estos tópicos y recibe los datos enviados por Ubidots.
+
+- Raspberry Pi → ESP32 (Publicación de Datos o Comandos):
+
+    - La Raspberry Pi actúa como intermediaria y publica los datos o comandos recibidos en un tópico MQTT al que el ESP32 está suscrito `iot/fire/alarm/reset`.
+    - La Raspberry Pi procesa los comandos recibidos de Ubidots y los envía al ESP32 para desactivar la alarma.
+
+- En el ESP32:
+
+   - El ESP32 se conecta al broker MQTT local y se suscribe al tópico de acción `iot/fire/alarm/reset`.
+   - Cuando recibe un mensaje, ejecuta la acción correspondiente de desactivar la alarma, utilizando la misma función creada previamente para la desactivación mediante el servidor web embebido.
+
 
 **Sistema de Notificación In Situ para Respuesta Inmediata:**
 
@@ -173,7 +193,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
     
 -   **Escalabilidad**: Capacidad de añadir más nodos sensores sin rediseñar la arquitectura base. De igual manera, por medio de la plataforma IoT se permite el monitoreo en mas lugares ademas de la WLAN local.
 - **Procesamiento Concurrente**  
-Dado que el ESP32 y la Raspberry Pi deben ejecutar múltiples tareas en paralelo, se gestionaron las tareas en hilos diferente al principal haciendo uso de FreeRTOS y threading. Esto garantiza que las tareas se ejecuten de forma eficiente, evitando bloqueos o interferencias entre procesos críticos, utilizando herramientas como colas o Mutex.
+Dado que el ESP32 y la Raspberry Pi deben ejecutar múltiples tareas en paralelo, se gestionaron las tareas en hilos diferente al principal haciendo uso de FreeRTOS y threading. Esto garantiza que las tareas se ejecuten de forma eficiente, evitando bloqueos o interferencias entre procesos críticos, utilizando herramientas como colas y/o semáforos.
     
 -   **Fiabilidad**: Capacidad de seguir operando de manera autónoma ante fallos de red o desconexión de la Raspberry Pi o servicios externos mediante la detección y notificación local (LEDs y buzzer),
     
