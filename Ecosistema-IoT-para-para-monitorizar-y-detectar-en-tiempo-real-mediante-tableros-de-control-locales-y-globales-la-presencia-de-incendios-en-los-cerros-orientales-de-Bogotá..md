@@ -214,6 +214,22 @@ El servidor web embebido implementa el protocolo HTTP para exponer una interfaz 
 - **ISO/IEC 25010 – Calidad del Software**
 Se consideraron atributos de calidad que se mencionan en los criterios de diseño establecidos. 
 
+### Diagramas
+#### Diagrama de Bloques de Hardware
+![DiaBloqHW3](https://github.com/user-attachments/assets/7799811f-909b-41de-8435-ec3ba3b6496e)
+
+El diagrama de bloques de hardware representa la arquitectura del sistema IoT de detección de incendios.
+El ESP32 actúa como nodo principal, conectando sensores de temperatura (OneWire), gas (ADC) y llama (GPIO) para realizar el sensado de variables críticas. Además, gestiona actuadores locales como una alarma LED, un buzzer sonoro y un LCD display (vía I2C) para alertas inmediatas.
+El ESP32 utiliza WiFi para exponer un dashboard local de monitoreo y, simultáneamente, comunica los datos vía MQTT hacia un servidor local en la Raspberry Pi (que funciona como broker y cliente MQTT). Desde allí, la información es reenviada hacia la plataforma Ubidots en la nube para su visualización remota, almacenamiento y administración de las alarmas.
+
+#### Diagrama de Bloques de Software
+![DiaBloqSW3](https://github.com/user-attachments/assets/f20df6d5-6ee1-4d96-9277-1f9e018a3dbe)
+
+El diagrama de bloques de software muestra la estructura modular del sistema IoT para detección de incendios. El ESP32 gestiona el sensado de sensores, el servidor web embebido y la gestión de alarmas de manera local. La comunicación MQTT permite enviar y recibir datos de manera bidireccional con la Raspberry Pi, que actúa como broker MQTT local y almacena la información en una base de datos.
+A su vez, la Raspberry Pi se conecta a la plataforma Ubidots mediante su cliente MQTT, permitiendo la visualización remota de los datos en dashboards y la configuración de alarmas.
+La estructura favorece la operación tanto local como en la nube, garantizando flexibilidad, monitoreo en tiempo real y control distribuido.
+
+
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
 ### Configuración Experimental
