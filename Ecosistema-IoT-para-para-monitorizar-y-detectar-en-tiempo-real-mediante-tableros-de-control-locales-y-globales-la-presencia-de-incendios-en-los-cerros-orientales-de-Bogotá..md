@@ -280,7 +280,7 @@ El diagrama muestra el flujo de actividades en el sistema de detección de incen
 
 ![Diseño sin título](https://github.com/user-attachments/assets/4ce4f0da-2220-4c91-9aa5-858820d49594)
 
-El esquema muestra al sistema de detección de incendios, que utiliza Wi-Fi para la comunicación entre los dispositivos. El ESP32, con sensores de temperatura, gas y llama, envían los datos a la Raspberry Pi mediante Wi-Fi usando el protocolo MQTT. Luego, la Raspberry Pi mediante Wifi igualemente, transmite estos datos a la plataforma en la nube, como Ubidots, para su monitoreo remoto en tiempo real.
+El esquema muestra al sistema de detección de incendios, que utiliza Wi-Fi para la comunicación entre los dispositivos. El ESP32, con sensores de temperatura, gas y llama, envían los datos a la Raspberry Pi mediante Wi-Fi usando el protocolo MQTT. Luego, la Raspberry Pi mediante Wifi igualemente, transmite estos datos a la plataforma en la nube, como Ubidots, para su monitoreo remoto en tiempo real. La interconexión de todos estos dispositivos a través de Wi-Fi asegura que el sistema sea flexible, escalable y fácil de mantener, sin necesidad de cables o conexiones físicas complicadas.
 
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
