@@ -223,11 +223,24 @@ El ESP32 actúa como nodo principal, conectando sensores de temperatura (OneWire
 El ESP32 utiliza WiFi para exponer un dashboard local de monitoreo y, simultáneamente, comunica los datos vía MQTT hacia un servidor local en la Raspberry Pi (que funciona como broker y cliente MQTT). Desde allí, la información es reenviada hacia la plataforma Ubidots en la nube para su visualización remota, almacenamiento y administración de las alarmas.
 
 #### Diagrama de Bloques de Software
-![DiaBloqSW3](https://github.com/user-attachments/assets/f20df6d5-6ee1-4d96-9277-1f9e018a3dbe)
+![DIaBloSW3](https://github.com/user-attachments/assets/d583dffe-853a-4b20-9a7c-7cf23574aeb5)
 
 El diagrama de bloques de software muestra la estructura modular del sistema IoT para detección de incendios. El ESP32 gestiona el sensado de sensores, el servidor web embebido y la gestión de alarmas de manera local. La comunicación MQTT permite enviar y recibir datos de manera bidireccional con la Raspberry Pi, que actúa como broker MQTT local y almacena la información en una base de datos.
 A su vez, la Raspberry Pi se conecta a la plataforma Ubidots mediante su cliente MQTT, permitiendo la visualización remota de los datos en dashboards y la configuración de alarmas.
 La estructura favorece la operación tanto local como en la nube, garantizando flexibilidad, monitoreo en tiempo real y control distribuido.
+
+#### Diagrama de Actividades 
+![DiagActiIoT3](https://github.com/user-attachments/assets/3dce7ed8-7c2a-4717-909c-ae442b9a72cf)
+El diagrama muestra el flujo de actividades en el sistema de detección de incendios, dividido en tres componentes principales: ESP32, Raspberry Pi y Ubidots.
+
+- **ESP32**:
+    - Se encarga de leer los datos de los sensores (temperatura, gas y llama), publicar la telemetría vía MQTT y actualizar el estado en un servidor web embebido para monitoreo local. Además, puede recibir comandos de "reset" para desactivar la alarma, tanto desde mensajes MQTT como desde solicitudes al servidor web.
+
+- **Raspberry Pi**:
+    - Actúa como gateway entre la ESP32 y la nube. Recibe los datos MQTT, los almacena en una base de datos SQLite y reenvía las variables a la plataforma de Ubidots. También escucha comandos de control desde Ubidots y los reenvía a la ESP32 para ejecutar acciones como apagar la alarma.
+
+- **Ubidots**:
+    - Permite la visualización remota de las variables (temperatura, gas, llama y estado de alarma) y el envío de comandos de "reset" para desactivar la alarma de manera remota.
 
 
 ## Protocolo de Pruebas IoT para Detección de Incendios
