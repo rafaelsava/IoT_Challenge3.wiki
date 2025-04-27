@@ -281,7 +281,6 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
    - Revisión de gráficas (temperatura, gas, llama) y notificaciones push.  
    - Prueba de comando `/reset` desde Ubidots para desactivar alarmas remotas.
 
----
 
 ## Resultados y Análisis
 
@@ -316,8 +315,6 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
 - **Eficacia**: La persistencia de 3 s y la combinación de sensores minimizan falsos positivos sin retrasar demasiado la alerta.  
 - **Concurrencia**: FreeRTOS en ESP32 y threading/colas en la Pi garantizan muestreo y envío sin bloqueos.  
 - **Robustez**: La reconexión automática y el uso de SQLite aseguran operación contínua incluso con breves interrupciones de red.
-
----
 
 ## Autoevaluación del Protocolo de Pruebas
 
