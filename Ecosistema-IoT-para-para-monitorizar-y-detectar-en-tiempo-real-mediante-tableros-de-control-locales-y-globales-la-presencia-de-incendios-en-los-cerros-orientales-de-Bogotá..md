@@ -1,10 +1,13 @@
+## Elaborado por: Andrea Sosa, Rafael Salcedo y Tomás Barrios
+
 ## Resumen General
 
-Este proyecto presenta el diseño, implementación y validación de un sistema IoT de detección  de incendios forestales en los cerros orientales de Bogotá, utilizando un nodo de sensado basado en ESP32 y un gateway central basado en Raspberry Pi. Se establece un esquema de monitoreo y control tanto local (servidor web embebido) como global (plataforma Ubidots), empleando comunicación bidireccional mediante MQTT para la transmisión de datos y comandos. La arquitectura  garantiza la robustez, escalabilidad y adaptabilidad del este mismo.
+Este proyecto presenta el diseño, implementación y validación de un sistema IoT de detección  de incendios forestales en los cerros orientales de Bogotá, utilizando un nodo de sensado basado en ESP32 y un gateway central basado en Raspberry Pi [3]. Se establece un esquema de monitoreo y control tanto local (servidor web embebido) como global (plataforma Ubidots), empleando comunicación bidireccional mediante MQTT [5] para la transmisión de datos y comandos. La arquitectura  garantiza la robustez, escalabilidad y adaptabilidad del este mismo.
+
 
 ## Motivación
 
-La frecuencia de incendios forestales en áreas  como los cerros orientales de Bogotá resalta la necesidad urgente de sistemas de monitoreo en tiempo real que permitan una detección temprana, minimizando así daños ecológicos, sociales y económicos. La implementación de soluciones IoT accesibles y confiables contribuye a mejorar los tiempos de respuesta de las autoridades locales y a preservar los recursos naturales.
+La frecuencia de incendios forestales en áreas  como los cerros orientales de Bogotá resalta la necesidad urgente de sistemas de monitoreo en tiempo real que permitan una detección temprana, minimizando así daños ecológicos, sociales y económicos. La implementación de soluciones IoT accesibles y confiables contribuye a mejorar los tiempos de respuesta de las autoridades locales y a preservar los recursos naturales [4].
 
 ## Justificación
 
@@ -15,9 +18,8 @@ Frente a los retos actuales de conservación y seguridad, este proyecto ofrece u
 La documentación se organiza en los siguientes apartados:
 
 - **Solución Propuesta**: Definición de objetivos, requisitos, restricciones y arquitectura general del sistema.
-- **Desarrollo Teórico Modular**: Descripción de los criterios de diseño, estándares aplicados y detalles de la modularidad y procesamiento concurrente.
-- **Diagramas**: Representaciones visuales del hardware, software, actividades y conexiones de red.
-- **Protocolo de Pruebas IoT**: Metodología experimental, resultados obtenidos y análisis de desempeño del sistema en condiciones controladas.
+- **Procedimientos Experimentales y Resultados:** Describe el protocolo de pruebas, la configuración experimental, resultados obtenidos y análisis de la eficacia del sistema.
+- **Autoevaluacion Protocolo de Pruebas IoT**: Fortalezas y debilidades del protocolo de pruebas, asi como maneras de mejorarlo.
 - **Conclusiones y Trabajo Futuro**: Reflexiones finales sobre el proyecto, retos enfrentados y propuestas de mejora para su evolución.
 
 
@@ -42,7 +44,7 @@ La documentación se organiza en los siguientes apartados:
 - El prototipo debe ser funcional y validado en un plazo predefinido, con pruebas iniciales en laboratorio que confirmen su correcto funcionamiento.
 
 
-### Requisitos del sistema (ISO/IEC/IEEE 29148:2011)
+### Requisitos del sistema (ISO/IEC/IEEE 29148:2011) [2].
 
 **Requisitos funcionales:**
 
@@ -73,7 +75,7 @@ La documentación se organiza en los siguientes apartados:
 ### Restricciones de Diseño 
 Las siguientes restricciones fueron definidas haciendo uso del estándar ISO/IEC/IEEE 29148:2011 [3].
 
-####  Restricciones Técnicas
+####  Restricciones Técnicas [2]
 - **Plataforma:** Utilización del ESP32 y la Raspberry Pi 5.
 - **Sensores:**  
   - DS18B20
@@ -136,7 +138,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
     - **Alarma de 2 factores ("Posible Incendio"):** Se activa cuando dos sensores (por ejemplo, temperatura y gas) superan sus umbrales durante 3 segundos; se enciende el LED amarillo y se emite un tono de alerta.
     - **Alarma de 3 factores ("Incendio Seguro"):** Se activa cuando los tres sensores superan sus umbrales persistentemente; se enciende el LED rojo y se emite un tono de alerta.
 - **FreeRTOS y Semáforos en el ESP32:** 
-   - En el código, FreeRTOS permite ejecutar tareas concurrentes, como la medición de sensores (sensorTask) y la gestión de MQTT (mqttTask). Los semaforos se usan para sincronizar el acceso a recursos compartidos, como los datos de los sensores y el historial, evitando conflictos entre tareas. Las funciones xSemaphoreTake() y xSemaphoreGive() permiten bloquear y liberar el acceso a estos recursos, asegurando que solo una tarea pueda modificarlos a la vez. 
+   - En el código, FreeRTOS permite ejecutar tareas concurrentes, como la medición de sensores (sensorTask) y la gestión de MQTT (mqttTask) [1]. Los semaforos se usan para sincronizar el acceso a recursos compartidos, como los datos de los sensores y el historial, evitando conflictos entre tareas. Las funciones xSemaphoreTake() y xSemaphoreGive() permiten bloquear y liberar el acceso a estos recursos, asegurando que solo una tarea pueda modificarlos a la vez. 
 
 - **Detección Persistente:**  
   - Las alarmas solo se activan si los valores críticos se mantienen de forma continua durante 3 segundos, de la siguiente manera
@@ -177,7 +179,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
 
 -   El dispositivo ESP32, actuando como nodo de sensado, se comunican de forma local con la Raspberry Pi utilizando el protocolo MQTT. 
 - Todos los mensajes de telemetría generados por los sensores son publicados al tópico `iot/fire/telemetry`, al cual la Raspberry Pi está suscrita. 
-- La conexión local esta implementada mediante la configuracion de Mosquitto en la Raspberry Pi para funcionar como broker MQTT y el script Python donde se configura la suscripción al tópico.
+- La conexión local esta implementada mediante la configuracion de Mosquitto [6] en la Raspberry Pi para funcionar como broker MQTT y el script Python donde se configura la suscripción al tópico.
 - Esta conexión local garantiza una comunicación confiable y de baja latencia entre los nodos y el gateway, incluso en entornos donde no hay conexión a Internet, lo cual es crucial para mantener la operatividad del sistema en escenarios remotos o de emergencia.
 
 **Comunicación MQTT hacia la Plataforma Ubidots:**
@@ -466,4 +468,16 @@ La dualidad de tableros de control —uno embebido en el nodo local y otro basad
 - **Mejoras en Inteligencia del Sistema:** Integrar algoritmos de machine learning para el ajuste dinámico de umbrales de detección y predicción de condiciones de incendio.
 - **Redundancia de Sensores:** Incluir sensores redundantes y auto-diagnóstico para aumentar la fiabilidad y reducir falsos positivos.
 
-## Elaborado por: Andrea Sosa, Rafael Salcedo y Tomás Barrios
+## Referencias
+
+[1] FreeRTOS, "FreeRTOS Documentation Overview," FreeRTOS.org. [En línea]. Disponible en: https://www.freertos.org/Documentation/00-Overview. [Accedido: 24-mar-2025].
+
+[2] ISO/IEC/IEEE, ISO/IEC/IEEE 29148:2011 - Systems and software engineering — Life cycle processes — Requirements engineering, ISO, Geneva, Switzerland, 2011.
+
+[3] ESPRESSIF. ESP32 Datasheet. Disponible en: https://www.alldatasheet.es/datasheet-pdf/view/1148023/ESPRESSIF/ESP32.html
+
+[4] UTPL, "La tecnología y la inteligencia artificial son herramientas clave para la prevención de incendios forestales," Noticias UTPL. [En línea]. Disponible: https://noticias.utpl.edu.ec/la-tecnologia-y-la-inteligencia-artificial-son-herramientas-clave-para-la-prevencion-de-incendios-forestales. [Accedido: 24-mar-2025].​
+
+[5] MQTT. "MQTT - The Standard for IoT Messaging," MQTT.org, 2025. [Enlace: https://mqtt.org/]. [Accedido: 27-abr-2025].
+
+[6] Eclipse Mosquitto. "Mosquitto Documentation," Eclipse Mosquitto, 2025. [Enlace: https://mosquitto.org/documentation/]. [Accedido: 27-abr-2025].
