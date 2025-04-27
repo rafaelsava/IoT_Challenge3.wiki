@@ -244,6 +244,8 @@ El diagrama muestra el flujo de actividades en el sistema de detección de incen
 
 #### Esquema de interconexión
 
+![WhatsApp Image 2025-03-24 at 12 56 12 PM](https://github.com/user-attachments/assets/c33267e0-dbae-4d04-a1e1-4e47064396a5)
+
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
 ### Configuración Experimental
