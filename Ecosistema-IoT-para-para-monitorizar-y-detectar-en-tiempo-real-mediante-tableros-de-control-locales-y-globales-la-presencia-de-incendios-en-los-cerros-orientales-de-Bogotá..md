@@ -213,4 +213,123 @@ El servidor web embebido implementa el protocolo HTTP para exponer una interfaz 
 
 - **ISO/IEC 25010 – Calidad del Software**
 Se consideraron atributos de calidad que se mencionan en los criterios de diseño establecidos. 
-    
+
+# Protocolo de Pruebas IoT para Detección de Incendios
+
+## Configuración Experimental
+
+### 1. Objetivos de la Prueba
+
+- **Detección temprana** de incendios mediante la monitorización en tiempo real de sensores de temperatura, gas/humo y llama.  
+- Verificar la **precisión** y el **tiempo de respuesta** del sistema (umbral persistente de 3 s) para activar alertas en dos niveles: *Posible Incendio* y *Incendio Confirmado*.  
+- Evaluar la funcionalidad del **servidor web embebido** (ESP32) y del **dashboard en Ubidots** para la visualización de datos actuales e históricos y el control remoto de alarmas.
+
+### 2. Ambiente de Pruebas
+
+- **Laboratorio Controlado**:  
+  - Temperatura ambiente aprox. 24 °C.  
+  - Nivel de gases 500–600 ppm.  
+- **Simulación de Incendio**:  
+  - Incremento de temperatura de 24 °C a 30 °C mediante fuentes de calor.  
+  - Elevación de gas/humo hasta superar los 700 ppm.  
+  - Detección de llama mediante mechero.
+
+### 3. Parámetros y Umbrales
+
+| Variable       | Sensor  | Umbral            | Persistencia |
+|----------------|---------|-------------------|--------------|
+| **Temperatura** | DS18B20 | 27 °C             | ≥ 3 s        |
+| **Gas/Humo**    | MQ-2    | 700 ppm           | ≥ 3 s        |
+| **Llama**       | IR/UV   | Sensibilidad alta | ≥ 3 s        |
+
+### 4. Software y Tareas
+
+- **ESP32 (FreeRTOS)**:  
+  - `sensorTask`: Adquisición de datos cada 1 s.  
+  - `mqttTask`: Publicación MQTT local.  
+  - `webTask`: Servidor HTTP (`/data`, `/history`, `/reset`).
+- **Buffer circular**:  
+  - Historial de las últimas 60 mediciones.
+- **Gateway Raspberry Pi 5**:  
+  - Aplicación Python multihilo: suscripción MQTT, almacenamiento en SQLite y reenvío a Ubidots.  
+  - Gestión de reconexiones automáticas y colas internas.
+
+### 5. Procedimiento Experimental
+
+1. **Inicialización**  
+   - Calibración de sensores.  
+   - Conexión a WLAN de pruebas.  
+   - Verificación de pantalla LCD y tablero web.
+
+2. **Eventos de Prueba**  
+   - **Evento T**: Aumento de temperatura de 24 °C a 30 °C.  
+   - **Evento G**: Elevación de gas/humo > 700 ppm.  
+   - **Evento L**: Detección de llama directa.  
+   - **Eventos combinados**: T+G, T+L, G+L, T+G+L mantenidos ≥ 3 s.
+
+3. **Registro de Datos**  
+   - Medición de sensores cada 1 s.  
+   - Activación de LEDs (amarillo/rojo) y buzzer.  
+   - Actualización del buffer y dashboard.
+
+4. **Verificación Global**  
+   - Visualización de datos en Ubidots.  
+   - Gráficas y notificaciones push.
+
+## Resultados y Análisis
+
+### 1. Detección y Respuesta
+
+- **Precisión de Lecturas**:  
+  - Temperatura: ±0.5 °C.  
+  - Gas/Humo: ±20 ppm.  
+  - Llama: 100 % de detección.
+
+- **Niveles de Alerta**:  
+  - **Posible Incendio** (2 factores críticos): LED amarillo + tono en ≤ 3 s.  
+  - **Incendio Confirmado** (3 factores críticos): LED rojo + buzzer en ≤ 3 s.
+
+- **Latencia End-to-End**:  
+  - Local (sensor → web embebido): 1.2 s promedio.  
+  - Global (sensor → Ubidots): 2.8 s promedio.
+
+### 2. Visualización y Control Remoto
+
+- **Servidor local (ESP32)**:  
+  - Endpoints `/data` y `/history` devuelven datos en JSON correctamente.  
+  - Endpoint `/reset` funcional para restablecer alertas.
+
+- **Dashboard Ubidots**:  
+  - Gráficas de tendencia temporal correctas.  
+  - Notificaciones push y control remoto vía MQTT.
+
+### 3. Análisis Principal
+
+- **Eficacia**: Persistencia de 3 s minimiza falsos positivos.  
+- **Concurrencia**: FreeRTOS y threading en la Raspberry Pi garantizan estabilidad.  
+- **Robustez**: Reconexión MQTT y SQLite aseguran continuidad ante fallos.
+
+
+## Autoevaluación del Protocolo de Pruebas
+
+### Fortalezas
+
+- **Estructura metódica** que facilita la reproducibilidad.  
+- **Cobertura completa** de escenarios individuales y combinados.  
+- **Métricas cuantificadas**: precisión, latencia, tasa de alertas.
+
+### Debilidades y Retos
+
+- **Entorno controlado** sin factores climatológicos reales.  
+- **Simulación limitada** de composición química real de humo/gases.  
+- **Escalabilidad no probada** con múltiples nodos MQTT.
+
+### Propuestas de Mejora
+
+- **Validación en campo real**: pruebas en entornos naturales.  
+- **Calibración dinámica** de umbrales adaptativos.  
+- **Pruebas de estrés MQTT** con decenas de nodos.  
+- **Redundancia sensorial**: duplicación de sensores críticos.
+
+
+
