@@ -214,24 +214,24 @@ El servidor web embebido implementa el protocolo HTTP para exponer una interfaz 
 - **ISO/IEC 25010 – Calidad del Software**
 Se consideraron atributos de calidad que se mencionan en los criterios de diseño establecidos. 
 
-# Protocolo de Pruebas IoT para Detección de Incendios
+## Protocolo de Pruebas IoT para Detección de Incendios
 
-## Configuración Experimental
+### Configuración Experimental
 
-### Objetivos de la Prueba
+#### Objetivos de la Prueba
 - Validar la detección temprana de incendios mediante la monitorización en tiempo real de los sensores de temperatura, gas/humo y sensor de llama.
 - Verificar la precisión y el tiempo de respuesta del sistema para activar alertas basadas en la detección persistente (≥ 3 segundos).
 - Evaluar la funcionalidad del servidor web embebido (ESP32) y la plataforma remota Ubidots para la visualización de datos actuales e históricos, así como para el control remoto (reset de alarmas).
 
-### Ambiente de Pruebas
+#### Ambiente de Pruebas
 - **Laboratorio controlado**: Temperatura ambiente de aproximadamente 24 °C y niveles normales de gases entre 500–600 ppm.
 
-#### Simulación de condiciones de incendio:
+##### Simulación de condiciones de incendio:
 - Incremento controlado de temperatura mediante fuentes de calor (24 °C a 30 °C).
 - Generación de gases/humo para alcanzar concentraciones superiores a 700 ppm.
 - Emisión de llama directa utilizando un mechero.
 
-### Configuración de Umbrales
+#### Configuración de Umbrales
 
 | Variable      | Sensor   | Umbral   | Persistencia |
 |---------------|----------|----------|--------------|
@@ -239,36 +239,36 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
 | Gas/Humo      | MQ-2     | 700 ppm  | ≥ 3 s        |
 | Llama         | IR/UV    | Sensibilidad alta | ≥ 3 s  |
 
-### Software Implementado
+#### Software Implementado
 
-#### ESP32:
+##### ESP32:
 - **FreeRTOS** gestionando tareas concurrentes:
   - `sensorTask`: Adquisición de datos cada 1 s.
   - `mqttTask`: Publicación de datos a un broker MQTT local y reenvío hacia Ubidots.
   - `webTask`: Servidor HTTP embebido con endpoints `/data`, `/history` y `/reset`.
 - Almacenamiento local de 60 mediciones en un buffer circular.
 
-#### Raspberry Pi 5 (Gateway):
+##### Raspberry Pi 5 (Gateway):
 - Aplicación Python multihilo:
   - Suscripción al tópico MQTT local.
   - Almacenamiento de datos en base de datos SQLite.
   - Reenvío de datos a la plataforma Ubidots utilizando HTTP/MQTT.
   - Mecanismos de reconexión automática y manejo de colas para desacoplar procesos.
 
-## Procedimiento Experimental
+### Procedimiento Experimental
 
-### Inicialización del Sistema
+#### Inicialización del Sistema
 - Calibración inicial de los sensores y verificación de su correcto funcionamiento.
 - Conexión del ESP32 a la red WLAN de pruebas.
 - Verificación de la visualización en la pantalla LCD y acceso al tablero de control web embebido.
 
-### Simulación de Eventos
+#### Simulación de Eventos
 - **Evento T (Temperatura)**: Incremento progresivo de la temperatura ambiente de 24 °C a 30 °C.
 - **Evento G (Gas/Humo)**: Elevación controlada de gases hasta superar 700 ppm.
 - **Evento L (Llama)**: Detección de llama directa mediante exposición al mechero.
 - **Eventos combinados**: Combinaciones de dos o tres condiciones críticas simultáneamente durante un mínimo de 3 segundos.
 
-### Recopilación y Publicación de Datos
+#### Recopilación y Publicación de Datos
 - Registro de valores de los sensores cada 1 segundo.
 - Activación de alertas visuales y sonoras:
   - LED amarillo y tono de advertencia para dos factores críticos activos.
@@ -276,74 +276,72 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
 - Actualización continua del buffer circular y del tablero web embebido.
 - Publicación de los datos actuales vía MQTT hacia el broker local y reenvío automático a la nube (Ubidots).
 
-## Resultados y Análisis
+### Resultados y Análisis
 
-### Detección y Respuesta
+#### Detección y Respuesta
 
-#### Detección de Incrementos
+##### Detección de Incrementos
 - Detección adecuada de incrementos de temperatura, gas/humo y presencia de llama.
 - Activación oportuna de alertas al superar umbrales con persistencia de 3 segundos.
 
-#### Alerta de Incendio Seguro
+##### Alerta de Incendio Seguro
 - Activación correcta de la alerta crítica (LED rojo + buzzer) al cumplirse las condiciones de los tres sensores simultáneamente.
 
-#### Tiempo de Respuesta
+##### Tiempo de Respuesta
 - Tiempos de activación de alertas inferiores a 3 segundos.
 
-### Visualización y Control Remoto
+#### Visualización y Control Remoto
 
-#### Tablero de Control Local (ESP32)
+##### Tablero de Control Local (ESP32)
 - `/data`: Datos actuales proporcionados correctamente en formato JSON.
 - `/history`: Historial completo de mediciones entregado sin errores.
 - `/reset`: Permite desactivar alarmas y reiniciar el sistema de forma remota.
 
-#### Plataforma Ubidots
+##### Plataforma Ubidots
 - Confirmación de recepción de datos provenientes de la Raspberry Pi.
 - Visualización en tiempo real de variables mediante dashboards personalizados.
 - Configuración de notificaciones push automáticas ante eventos críticos.
 - Control remoto de alarmas y monitoreo histórico funcionando correctamente.
-
-### Análisis Principal
-
-#### Eficacia de la Detección
+#### Análisis Principal
+##### Eficacia de la Detección
 - Combinación de sensores y verificación de persistencia de eventos redujo falsos positivos.
 
-#### Fiabilidad del Sistema
+##### Fiabilidad del Sistema
 - FreeRTOS en ESP32 permitió adquisición y procesamiento de datos concurrente y eficiente.
 - Raspberry Pi proporcionó almacenamiento robusto y reenvío confiable hacia Ubidots.
 
-#### Latencia de Comunicación
+##### Latencia de Comunicación
 - Latencia local (sensor a web embebido): aproximadamente 1.2 segundos.
 - Latencia global (sensor a plataforma Ubidots): aproximadamente 2.8 segundos.
 
-## Autoevaluación del Protocolo de Pruebas
+### Autoevaluación del Protocolo de Pruebas
 
-### Fortalezas del Protocolo
+#### Fortalezas del Protocolo
 
-#### Metodología Sistemática
+##### Metodología Sistemática
 - Protocolo estructurado en fases claras: inicialización, simulación, recopilación y análisis de datos.
 
-#### Simulación Realista
+##### Simulación Realista
 - Incrementos controlados de temperatura, concentración de gases y detección de llama para aproximarse a condiciones reales de incendio.
 
-#### Medición en Tiempo Real
+##### Medición en Tiempo Real
 - Datos sensados cada segundo y procesamiento inmediato de alertas.
 
-#### Flexibilidad y Escalabilidad
+##### Flexibilidad y Escalabilidad
 - Diseño modular permite fácil incorporación de nuevos sensores, nodos o protocolos de comunicación.
 
-### Debilidades y Retos Encontrados
+#### Debilidades y Retos Encontrados
 
-#### Limitaciones del Ambiente Controlado
+##### Limitaciones del Ambiente Controlado
 - Las condiciones de laboratorio no replican fenómenos meteorológicos reales como lluvia, viento o humedad elevada.
 
-#### Simulación Limitada de Composición de Humo
+##### Simulación Limitada de Composición de Humo
 - Generadores de humo no reproducen fielmente la composición química de incendios forestales reales.
 
-#### Escalabilidad aún no Probada a Gran Escala
+##### Escalabilidad aún no Probada a Gran Escala
 - No se realizaron pruebas con múltiples nodos conectados simultáneamente.
 
-## Propuestas de Mejora
+### Propuestas de Mejora
 
 - **Validación en Campo**: Realizar pruebas en escenarios naturales, como zonas de bosque controladas.
 - **Calibración Adaptativa**: Implementar algoritmos de ajuste automático de umbrales en función de condiciones ambientales.
