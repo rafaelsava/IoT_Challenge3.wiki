@@ -246,6 +246,40 @@ El diagrama muestra el flujo de actividades en el sistema de detección de incen
 
 ![WhatsApp Image 2025-03-24 at 12 56 12 PM](https://github.com/user-attachments/assets/c33267e0-dbae-4d04-a1e1-4e47064396a5)
 
+- Conexión Física
+
+    - Buzzer
+        - Conectar el pin positivo del buzzer a `GPIO27`.
+        - Conectar el pin negativo a `GND`.
+
+    - Sensor de Gas
+        - Salida analógica del sensor a `GPIO35`.
+        - `VCC` → `3.3V` o `5V`.
+        - `GND` → `GND`.
+
+    - Botón de Flama
+        - Un extremo del botón a `GPIO15`.
+        - Otro extremo a `GND`.
+
+    - LEDs
+        - **LED Rojo**: Ánodo a `GPIO19`, cátodo a `GND`.
+        - **LED Verde**: Ánodo a `GPIO18`, cátodo a `GND`.
+        - **LED Amarillo**: Ánodo a `GPIO5`, cátodo a `GND`.
+
+
+    - Sensor de Temperatura DS18B20
+        - Cable de datos a `GPIO4`.
+        - `VCC` a `3.3V` o `5V`.
+        - `GND` a `GND`.
+
+    - Pantalla LCD I2C
+        - `SDA` → `GPIO21`.
+        - `SCL` → `GPIO22`.
+        - `VCC` → `5V`.
+        - `GND` → `GND`.
+
+
+
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
 ### Configuración Experimental
