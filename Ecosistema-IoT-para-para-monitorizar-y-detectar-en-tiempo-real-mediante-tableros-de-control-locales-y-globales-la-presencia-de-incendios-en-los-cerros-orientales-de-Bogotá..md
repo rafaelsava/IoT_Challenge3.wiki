@@ -219,15 +219,16 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
 ![DIaBloHW3](https://github.com/user-attachments/assets/11ad0aa8-f391-4af9-93c2-7f3a9c209937)
 
 El diagrama de bloques de hardware representa la arquitectura del sistema IoT de detección de incendios.
-El ESP32 actúa como nodo principal, conectando sensores de temperatura (OneWire), gas (ADC) y llama (GPIO) para realizar el sensado de variables críticas. Además, gestiona actuadores locales como una alarma LED, un buzzer sonoro y un LCD display (vía I2C) para alertas inmediatas.
-El ESP32 utiliza WiFi para exponer un dashboard local de monitoreo y, simultáneamente, comunica los datos vía MQTT hacia un servidor local en la Raspberry Pi (que funciona como broker y cliente MQTT). Desde allí, la información es reenviada hacia la plataforma Ubidots en la nube para su visualización remota, almacenamiento y administración de las alarmas.
+- El ESP32 actúa como nodo principal, conectando sensores de temperatura (OneWire), gas (ADC) y llama (GPIO) para realizar el sensado de variables críticas. Además, gestiona actuadores locales como una alarma LED, un buzzer sonoro y un LCD display (vía I2C) para alertas inmediatas.
+- El ESP32 utiliza WiFi para exponer un dashboard local de monitoreo y, simultáneamente, comunica los datos vía MQTT hacia un servidor local en la Raspberry Pi (que funciona como broker y cliente MQTT). Desde allí, la información es reenviada hacia la plataforma Ubidots en la nube para su visualización remota, almacenamiento y administración de las alarmas.
 
 #### Diagrama de Bloques de Software
 ![DiagBloqSW3](https://github.com/user-attachments/assets/9c3e8785-9b63-4fd1-8fe9-9f3c4b364917)
 
-El diagrama de bloques de software muestra la estructura modular del sistema IoT para detección de incendios. El ESP32 gestiona el sensado de sensores, el servidor web embebido y la gestión de alarmas de manera local. La comunicación MQTT permite enviar y recibir datos de manera bidireccional con la Raspberry Pi, que actúa como broker MQTT local y almacena la información en una base de datos.
-A su vez, la Raspberry Pi se conecta a la plataforma Ubidots mediante su cliente MQTT, permitiendo la visualización remota de los datos en dashboards y la configuración de alarmas.
-La estructura favorece la operación tanto local como en la nube, garantizando flexibilidad, monitoreo en tiempo real y control distribuido.
+El diagrama de bloques de software muestra la estructura modular del sistema IoT para detección de incendios. 
+- El ESP32 gestiona el sensado de sensores, el servidor web embebido y la gestión de alarmas de manera local. La comunicación MQTT permite enviar y recibir datos de manera bidireccional con la Raspberry Pi, que actúa como broker MQTT local y almacena la información en una base de datos.
+- A su vez, la Raspberry Pi se conecta a la plataforma Ubidots mediante su cliente MQTT, permitiendo la visualización remota de los datos en dashboards y la configuración de alarmas.
+- La estructura favorece la operación tanto local como en la nube, garantizando flexibilidad, monitoreo en tiempo real y control distribuido.
 
 #### Diagrama de Actividades 
 ![DiagActiIoT3](https://github.com/user-attachments/assets/3dce7ed8-7c2a-4717-909c-ae442b9a72cf)
@@ -280,7 +281,10 @@ El diagrama muestra el flujo de actividades en el sistema de detección de incen
 
 ![Diseño sin título](https://github.com/user-attachments/assets/4ce4f0da-2220-4c91-9aa5-858820d49594)
 
-El esquema muestra al sistema de detección de incendios, que utiliza Wi-Fi para la comunicación entre los dispositivos. El ESP32, con sensores de temperatura, gas y llama, envían los datos a la Raspberry Pi mediante Wi-Fi usando el protocolo MQTT. Luego, la Raspberry Pi mediante Wifi igualemente, transmite estos datos a la plataforma en la nube, como Ubidots, para su monitoreo remoto en tiempo real. La interconexión de todos estos dispositivos a través de Wi-Fi asegura que el sistema sea flexible, escalable y fácil de mantener, sin necesidad de cables o conexiones físicas complicadas.
+El esquema muestra al sistema de detección de incendios, que utiliza Wi-Fi para la comunicación entre los dispositivos. 
+- El ESP32, con sensores de temperatura, gas y llama, envían los datos a la Raspberry Pi mediante Wi-Fi usando el protocolo MQTT. 
+- Luego, la Raspberry Pi mediante Wifi igualemente, transmite estos datos a la plataforma en la nube, como Ubidots, para su monitoreo remoto en tiempo real. 
+- La interconexión de todos estos dispositivos a través de Wi-Fi asegura que el sistema sea flexible, escalable y fácil de mantener, sin necesidad de cables o conexiones físicas complicadas.
 
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
