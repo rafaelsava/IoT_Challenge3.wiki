@@ -135,6 +135,9 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
   - Se activan dos niveles de alerta:
     - **Alarma de 2 factores ("Posible Incendio"):** Se activa cuando dos sensores (por ejemplo, temperatura y gas) superan sus umbrales durante 3 segundos; se enciende el LED amarillo y se emite un tono de alerta.
     - **Alarma de 3 factores ("Incendio Seguro"):** Se activa cuando los tres sensores superan sus umbrales persistentemente; se enciende el LED rojo y se emite un tono de alerta.
+- **FreeRTOS y Semáforos en el ESP32:** 
+   - En el código, FreeRTOS permite ejecutar tareas concurrentes, como la medición de sensores (sensorTask) y la gestión de MQTT (mqttTask). Los semaforos se usan para sincronizar el acceso a recursos compartidos, como los datos de los sensores y el historial, evitando conflictos entre tareas. Las funciones xSemaphoreTake() y xSemaphoreGive() permiten bloquear y liberar el acceso a estos recursos, asegurando que solo una tarea pueda modificarlos a la vez. 
+
 - **Detección Persistente:**  
   - Las alarmas solo se activan si los valores críticos se mantienen de forma continua durante 3 segundos, de la siguiente manera
 	  ```cpp
@@ -164,7 +167,7 @@ Este sensor está diseñado para detectar la presencia de llamas mediante la med
 - **Módulo de Envío y Guardado de Datos en la Raspberry Pi:**
    - Una vez adquiridos, los datos son formateados y almacenados en una base de datos local, como SQLite, lo que permite su consulta histórica. Además, este módulo puede envia los eventos relevantes, como alertas y valores actuales de las diferentes variables, a la plataforma IoT externa.   
 
--   **Procesamiento Asíncrono con Colas:**
+-   **Procesamiento en Hilos con Colas en la Raspberry Pi:**
     -   Para garantizar que la recepción de datos, su almacenamiento, análisis y retransmisión se realicen de forma eficiente y sin pérdidas, la aplicación en la Raspberry Pi utiliza colas internas que desacoplan los procesos.
     -  Cada hilo de ejecución maneja una parte del flujo de datos, y el uso de estas colas permite procesar los eventos en paralelo, reduciendo la latencia general del sistema y mejorando su capacidad para manejar múltiples fuentes de información simultáneamente.  
 
