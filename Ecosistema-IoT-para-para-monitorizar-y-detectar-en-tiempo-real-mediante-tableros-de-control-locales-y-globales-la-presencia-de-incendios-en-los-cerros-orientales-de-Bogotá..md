@@ -218,121 +218,134 @@ Se consideraron atributos de calidad que se mencionan en los criterios de diseñ
 
 ## Configuración Experimental
 
-### 1. Objetivos de la Prueba
+### Objetivos de la Prueba
+- Validar la detección temprana de incendios mediante la monitorización en tiempo real de los sensores de temperatura, gas/humo y sensor de llama.
+- Verificar la precisión y el tiempo de respuesta del sistema para activar alertas basadas en la detección persistente (≥ 3 segundos).
+- Evaluar la funcionalidad del servidor web embebido (ESP32) y la plataforma remota Ubidots para la visualización de datos actuales e históricos, así como para el control remoto (reset de alarmas).
 
-- **Detección temprana** de incendios mediante la monitorización en tiempo real de sensores de temperatura, gas/humo y llama.  
-- Verificar la **precisión** de cada sensor y el **tiempo de respuesta** total del sistema (umbral persistente de 3 s) para activar alertas en dos niveles:  
-  - *Posible Incendio* (dos factores críticos).  
-  - *Incendio Confirmado* (tres factores críticos).  
-- Validar la **estabilidad** de la conexión MQTT y el **rendimiento** del servidor web embebido (ESP32) y del dashboard en Ubidots, incluyendo la recuperación tras cortes de red breves.
+### Ambiente de Pruebas
+- **Laboratorio controlado**: Temperatura ambiente de aproximadamente 24 °C y niveles normales de gases entre 500–600 ppm.
 
-### 2. Ambiente de Pruebas
+#### Simulación de condiciones de incendio:
+- Incremento controlado de temperatura mediante fuentes de calor (24 °C a 30 °C).
+- Generación de gases/humo para alcanzar concentraciones superiores a 700 ppm.
+- Emisión de llama directa utilizando un mechero.
 
-- **Laboratorio Controlado**:  
-  - Temperatura estable en torno a 24 °C.  
-  - Nivel de gases de fondo entre 500 y 600 ppm.  
-- **Simulación de Incendio**:  
-  - Fuentes de calor controladas elevan la temperatura de 24 °C a 30 °C en intervalos progresivos.  
-  - Generadores de humo/gas inofensivos para superar 700 ppm.  
-  - Mechero para detección fiable de llama directa sin riesgos.
+### Configuración de Umbrales
 
-### 3. Parámetros y Umbrales
+| Variable      | Sensor   | Umbral   | Persistencia |
+|---------------|----------|----------|--------------|
+| Temperatura   | DS18B20  | 27 °C    | ≥ 3 s        |
+| Gas/Humo      | MQ-2     | 700 ppm  | ≥ 3 s        |
+| Llama         | IR/UV    | Sensibilidad alta | ≥ 3 s  |
 
-| Variable        | Sensor   | Umbral            | Persistencia |
-|-----------------|----------|-------------------|--------------|
-| **Temperatura** | DS18B20  | 27 °C             | ≥ 3 s        | 
-| **Gas/Humo**    | MQ-2     | 700 ppm           | ≥ 3 s        | 
-| **Llama**       | IR/UV    | Sensibilidad alta | ≥ 3 s        |
+### Software Implementado
 
-### 4. Software y Tareas
+#### ESP32:
+- **FreeRTOS** gestionando tareas concurrentes:
+  - `sensorTask`: Adquisición de datos cada 1 s.
+  - `mqttTask`: Publicación de datos a un broker MQTT local y reenvío hacia Ubidots.
+  - `webTask`: Servidor HTTP embebido con endpoints `/data`, `/history` y `/reset`.
+- Almacenamiento local de 60 mediciones en un buffer circular.
 
-- **ESP32 con FreeRTOS**  
-  - `sensorTask`: lee y filtra datos cada 1 s.  
-  - `mqttTask`: empaqueta y publica telemetría vía MQTT local con QoS 1.  
-  - `webTask`: servidor HTTP con endpoints `/data`, `/history`, `/reset` para JSON y dashboard.  
-- **Buffer circular**  
-  - Guarda las últimas 60 lecturas, garantizando histórico inmediato sin sobrecarga de memoria.  
-- **Gateway Raspberry Pi 5**  
-  - App Python multihilo:  
-    - **Subscriber** a tópico `iot/fire/telemetry`.  
-    - **Worker** encolando mensajes para almacenamiento en SQLite y reenvío a Ubidots.  
-    - Módulo de **reconexión** automática y colas para desacoplar procesos y reducir latencia.
+#### Raspberry Pi 5 (Gateway):
+- Aplicación Python multihilo:
+  - Suscripción al tópico MQTT local.
+  - Almacenamiento de datos en base de datos SQLite.
+  - Reenvío de datos a la plataforma Ubidots utilizando HTTP/MQTT.
+  - Mecanismos de reconexión automática y manejo de colas para desacoplar procesos.
 
-### 5. Procedimiento Experimental
+## Procedimiento Experimental
 
-1. **Inicialización**  
-   - Calibración de sensores.  
-   - Registro de credenciales en WLAN de pruebas.  
-   - Verificación de pantalla LCD y acceso al dashboard local desde PC y móvil.
+### Inicialización del Sistema
+- Calibración inicial de los sensores y verificación de su correcto funcionamiento.
+- Conexión del ESP32 a la red WLAN de pruebas.
+- Verificación de la visualización en la pantalla LCD y acceso al tablero de control web embebido.
 
-2. **Eventos de Prueba**  
-   - **Evento T**: Aumento progresivo de temperatura de 24 °C a 30 °C.  
-   - **Evento G**: Gas/humo elevado hasta > 700 ppm manteniendo flujo constante.  
-   - **Evento L**: Colocación de mechero a 10 cm del sensor de llama.  
-   - **Combinados**: T+G, T+L, G+L y T+G+L mantenidos ≥ 3 s para cada combinación.
+### Simulación de Eventos
+- **Evento T (Temperatura)**: Incremento progresivo de la temperatura ambiente de 24 °C a 30 °C.
+- **Evento G (Gas/Humo)**: Elevación controlada de gases hasta superar 700 ppm.
+- **Evento L (Llama)**: Detección de llama directa mediante exposición al mechero.
+- **Eventos combinados**: Combinaciones de dos o tres condiciones críticas simultáneamente durante un mínimo de 3 segundos.
 
-3. **Registro de Datos**  
-   - Captura sincronizada de sensores cada 1 s.  
-   - Verificación de activación de LEDs (verde/amarillo/rojo) y buzzer.  
-   - Almacenamiento en buffer y actualización automática del dashboard local.
-
-4. **Verificación Global**  
-   - Comprobación de llegada de mensajes a Ubidots.  
-   - Revisión de gráficas (temperatura, gas, llama) y notificaciones push.  
-   - Prueba de comando `/reset` desde Ubidots para desactivar alarmas remotas.
-
+### Recopilación y Publicación de Datos
+- Registro de valores de los sensores cada 1 segundo.
+- Activación de alertas visuales y sonoras:
+  - LED amarillo y tono de advertencia para dos factores críticos activos.
+  - LED rojo y alarma sonora para tres factores críticos activos.
+- Actualización continua del buffer circular y del tablero web embebido.
+- Publicación de los datos actuales vía MQTT hacia el broker local y reenvío automático a la nube (Ubidots).
 
 ## Resultados y Análisis
 
-### 1. Detección y Respuesta
+### Detección y Respuesta
 
-- **Precisión de Lecturas**:  
-  - Temperatura: ±0.5 °C (DS18B20).  
-  - Gas/Humo: ±20 ppm (MQ-2).  
-  - Llama: 100 % de detección.
+#### Detección de Incrementos
+- Detección adecuada de incrementos de temperatura, gas/humo y presencia de llama.
+- Activación oportuna de alertas al superar umbrales con persistencia de 3 segundos.
 
-- **Niveles de Alerta**:  
-  - *Posible Incendio* (2 factores): LED amarillo + tono en ≤ 3 s.  
-  - *Incendio Confirmado* (3 factores): LED rojo + buzzer en ≤ 3 s.
+#### Alerta de Incendio Seguro
+- Activación correcta de la alerta crítica (LED rojo + buzzer) al cumplirse las condiciones de los tres sensores simultáneamente.
 
-- **Latencia End-to-End**:  
-  - Local (sensor → web embebido): 1.2 s.  
-  - Global (sensor → Ubidots): 2.8 s.
+#### Tiempo de Respuesta
+- Tiempos de activación de alertas inferiores a 3 segundos.
 
-### 2. Visualización y Control Remoto
+### Visualización y Control Remoto
 
-- **Servidor local (ESP32)**:  
-  - Endpoints `/data` y `/history` responden con JSON correcto.  
-  - `/reset` restablece LEDs y buzzer, vacía buffer.  
-  - Dashboard responsive en conexiones Wi-Fi estándar.
+#### Tablero de Control Local (ESP32)
+- `/data`: Datos actuales proporcionados correctamente en formato JSON.
+- `/history`: Historial completo de mediciones entregado sin errores.
+- `/reset`: Permite desactivar alarmas y reiniciar el sistema de forma remota.
 
-- **Dashboard Ubidots**:  
-  - Gráficas de series temporales con datos cada 1 s.  
-  - Notificaciones push y control remoto de alarmas probados con éxito.
+#### Plataforma Ubidots
+- Confirmación de recepción de datos provenientes de la Raspberry Pi.
+- Visualización en tiempo real de variables mediante dashboards personalizados.
+- Configuración de notificaciones push automáticas ante eventos críticos.
+- Control remoto de alarmas y monitoreo histórico funcionando correctamente.
 
-### 3. Análisis Principal
+### Análisis Principal
 
-- **Eficacia**: La persistencia de 3 s y la combinación de sensores minimizan falsos positivos sin retrasar demasiado la alerta.  
-- **Concurrencia**: FreeRTOS en ESP32 y threading/colas en la Pi garantizan muestreo y envío sin bloqueos.  
-- **Robustez**: La reconexión automática y el uso de SQLite aseguran operación contínua incluso con breves interrupciones de red.
+#### Eficacia de la Detección
+- Combinación de sensores y verificación de persistencia de eventos redujo falsos positivos.
+
+#### Fiabilidad del Sistema
+- FreeRTOS en ESP32 permitió adquisición y procesamiento de datos concurrente y eficiente.
+- Raspberry Pi proporcionó almacenamiento robusto y reenvío confiable hacia Ubidots.
+
+#### Latencia de Comunicación
+- Latencia local (sensor a web embebido): aproximadamente 1.2 segundos.
+- Latencia global (sensor a plataforma Ubidots): aproximadamente 2.8 segundos.
 
 ## Autoevaluación del Protocolo de Pruebas
 
-### Fortalezas
+### Fortalezas del Protocolo
 
-- **Enfoque sistemático** con fases definidas de calibración, simulación y validación.  
-- **Cobertura** de escenarios simples, combinados y fallos de red.  
-- **Métricas claras** (precisión, latencia y tasa de éxito) facilitan la comparación y ajuste de parámetros.
+#### Metodología Sistemática
+- Protocolo estructurado en fases claras: inicialización, simulación, recopilación y análisis de datos.
 
-### Debilidades y Retos
+#### Simulación Realista
+- Incrementos controlados de temperatura, concentración de gases y detección de llama para aproximarse a condiciones reales de incendio.
 
-- **Laboratorio vs. Campo**: No se incluyen variaciones de humedad, viento o lluvia.  
-- **Simuladores de humo** con composición distinta a incendios reales.  
-- **No se evaluó** la carga de múltiples nodos simultáneos ni estrés prolongado de MQTT.
+#### Medición en Tiempo Real
+- Datos sensados cada segundo y procesamiento inmediato de alertas.
 
-### Propuestas de Mejora
+#### Flexibilidad y Escalabilidad
+- Diseño modular permite fácil incorporación de nuevos sensores, nodos o protocolos de comunicación.
 
-- **Despliegue en campo**: Pruebas en cerros orientales para ajustar umbrales y cobertura WLAN.  
-- **Algoritmos adaptativos** de umbral según temperatura y humedad ambiental.  
-- **Pruebas de estrés**: Simulación de > 10 nodos para medir rendimiento de broker y base de datos.  
-- **Redundancia**: Duplicar sensores críticos para mayor fiabilidad y tolerancia a fallos.
+### Debilidades y Retos Encontrados
+
+#### Limitaciones del Ambiente Controlado
+- Las condiciones de laboratorio no replican fenómenos meteorológicos reales como lluvia, viento o humedad elevada.
+
+#### Simulación Limitada de Composición de Humo
+- Generadores de humo no reproducen fielmente la composición química de incendios forestales reales.
+
+#### Escalabilidad aún no Probada a Gran Escala
+- No se realizaron pruebas con múltiples nodos conectados simultáneamente.
+
+## Propuestas de Mejora
+
+- **Validación en Campo**: Realizar pruebas en escenarios naturales, como zonas de bosque controladas.
+- **Calibración Adaptativa**: Implementar algoritmos de ajuste automático de umbrales en función de condiciones ambientales.
+- **Pruebas de Estrés de MQTT**: Simular decenas de nodos publicando simultáneamente para evaluar estabilidad del broker y reenvío hacia Ubidots.
+- **Redundancia Sensorial**: Incorporar sensores duplicados para cada variable crítica, aumentando la robustez ante fallos individuales.
