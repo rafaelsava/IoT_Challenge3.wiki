@@ -1,3 +1,26 @@
+## Resumen General
+
+Este proyecto presenta el diseño, implementación y validación de un sistema IoT de detección  de incendios forestales en los cerros orientales de Bogotá, utilizando un nodo de sensado basado en ESP32 y un gateway central basado en Raspberry Pi. Se establece un esquema de monitoreo y control tanto local (servidor web embebido) como global (plataforma Ubidots), empleando comunicación bidireccional mediante MQTT para la transmisión de datos y comandos. La arquitectura  garantiza la robustez, escalabilidad y adaptabilidad del este mismo.
+
+## Motivación
+
+La frecuencia de incendios forestales en áreas  como los cerros orientales de Bogotá resalta la necesidad urgente de sistemas de monitoreo en tiempo real que permitan una detección temprana, minimizando así daños ecológicos, sociales y económicos. La implementación de soluciones IoT accesibles y confiables contribuye a mejorar los tiempos de respuesta de las autoridades locales y a preservar los recursos naturales.
+
+## Justificación
+
+Frente a los retos actuales de conservación y seguridad, este proyecto ofrece una solución de bajo costo y alta eficiencia para la detección de incendios. Aprovechar la conectividad inalámbrica, el procesamiento distribuido y los estándares abiertos garantiza la viabilidad y la posibilidad de escalar el sistema a futuro. La combinación de monitoreo local autónomo y monitoreo remoto mediante plataformas IoT refuerza su aplicabilidad tanto en entornos urbanos como rurales.
+
+## Estructura de la Documentación
+
+La documentación se organiza en los siguientes apartados:
+
+- **Solución Propuesta**: Definición de objetivos, requisitos, restricciones y arquitectura general del sistema.
+- **Desarrollo Teórico Modular**: Descripción de los criterios de diseño, estándares aplicados y detalles de la modularidad y procesamiento concurrente.
+- **Diagramas**: Representaciones visuales del hardware, software, actividades y conexiones de red.
+- **Protocolo de Pruebas IoT**: Metodología experimental, resultados obtenidos y análisis de desempeño del sistema en condiciones controladas.
+- **Conclusiones y Trabajo Futuro**: Reflexiones finales sobre el proyecto, retos enfrentados y propuestas de mejora para su evolución.
+
+
 ## Solución propuesta
 
 ### Objetivos
@@ -419,3 +442,25 @@ El esquema muestra al sistema de detección de incendios, que utiliza Wi-Fi para
 - **Calibración Adaptativa**: Implementar algoritmos de ajuste automático de umbrales en función de condiciones ambientales.
 - **Pruebas de Estrés de MQTT**: Simular decenas de nodos publicando simultáneamente para evaluar estabilidad del broker y reenvío hacia Ubidots.
 - **Redundancia Sensorial**: Incorporar sensores duplicados para cada variable crítica, aumentando la robustez ante fallos individuales.
+
+## Conclusiones
+
+El sistema desarrollado cumplió satisfactoriamente con los objetivos planteados, demostrando la capacidad de detectar incrementos persistentes de temperatura, presencia de gas y llama, activando alertas visuales como los LEDS, sonoras y notificando a las plataformas locales y remotas en menos de 3 segundos.  
+El uso de MQTT y FreeRTOS en el ESP32, junto con un gateway intermedio (Raspberry Pi) para gestión de datos y control remoto, permitió lograr una solución óptima y fácilmente escalable.  
+La dualidad de tableros de control —uno embebido en el nodo local y otro basado en la nube— proporciona redundancia y mejora el alcance del monitoreo.
+
+## Retos Presentados Durante el Desarrollo
+
+- **Conectividad:** La estabilidad de la red Wi-Fi local fue crítica, y requirió ajustes en la configuración para evitar desconexiones del ESP32.
+- **Calibración de Sensores:** La interpretación de las señales del sensor MQ-2 y del sensor de llama presentó desafíos, dado que su comportamiento varía con las condiciones ambientales.
+- **Persistencia de Datos:** Asegurar que los datos no se perdieran ante fallas de conexión implicó un manejo riguroso de colas y reconexiones en la Raspberry Pi.
+- **Latencia de Comunicación:** Se optimizaron los ciclos de adquisición y envío para garantizar tiempos de respuesta aceptables tanto en el dashboard  como en Ubidots.
+
+## Trabajo Futuro
+
+- **Validación en Campo Real:** Realizar pruebas en entornos naturales reales para evaluar el comportamiento del sistema frente a fenómenos atmosféricos como viento, lluvia o variaciones extremas de temperatura.
+- **Ampliación de Nodos IoT:** Escalar la red incorporando múltiples nodos ESP32 y midiendo el rendimiento del sistema ante una alta concurrencia de mensajes MQTT.
+- **Mejoras en Inteligencia del Sistema:** Integrar algoritmos de machine learning para el ajuste dinámico de umbrales de detección y predicción de condiciones de incendio.
+- **Redundancia de Sensores:** Incluir sensores redundantes y auto-diagnóstico para aumentar la fiabilidad y reducir falsos positivos.
+
+## referencias
