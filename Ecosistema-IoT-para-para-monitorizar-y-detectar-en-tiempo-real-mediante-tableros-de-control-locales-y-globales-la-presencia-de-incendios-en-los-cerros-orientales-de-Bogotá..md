@@ -466,3 +466,4 @@ La dualidad de tableros de control —uno embebido en el nodo local y otro basad
 - **Mejoras en Inteligencia del Sistema:** Integrar algoritmos de machine learning para el ajuste dinámico de umbrales de detección y predicción de condiciones de incendio.
 - **Redundancia de Sensores:** Incluir sensores redundantes y auto-diagnóstico para aumentar la fiabilidad y reducir falsos positivos.
 
+## Elaborado por: Andrea Sosa, Rafael Salcedo y Tomás Barrios
