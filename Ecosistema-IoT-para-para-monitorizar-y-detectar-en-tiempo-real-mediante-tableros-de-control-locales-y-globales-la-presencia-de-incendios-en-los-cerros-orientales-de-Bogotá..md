@@ -242,6 +242,7 @@ El diagrama muestra el flujo de actividades en el sistema de detección de incen
 - **Ubidots**:
     - Permite la visualización remota de las variables (temperatura, gas, llama y estado de alarma) y el envío de comandos de "reset" para desactivar la alarma de manera remota.
 
+#### Esquema de interconexión
 
 ## Protocolo de Pruebas IoT para Detección de Incendios
 
